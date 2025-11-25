@@ -1,182 +1,179 @@
 {% extends "base.html" %}
 
 {% block content %}
-<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-    
-    <!-- LEFT COLUMN (Feed) -->
-    <div class="lg:col-span-8 space-y-8">
+<style>
+    /* LAYOUT GRID */
+    .page-layout { display: grid; grid-template-columns: 7fr 3fr; gap: 30px; margin-top: 30px; }
+
+    /* FILTERS */
+    .filter-btn {
+        background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4);
+        border-radius: 20px; padding: 5px 15px; margin-right: 10px; text-decoration: none; transition: 0.3s; font-size: 0.9rem; margin-bottom: 5px;
+    }
+    .filter-btn:hover, .filter-btn.active { background: white; color: #002145; text-decoration: none; }
+
+    /* DATE INPUT STYLING */
+    .date-filter-container {
+        margin-left: auto; 
+    }
+    .date-filter-input {
+        background: rgba(255,255,255,0.9); border: none; padding: 6px 12px; border-radius: 20px;
+        font-size: 0.9rem; color: #333;
+        margin-top: 5px; 
+    }
+
+    /* EVENT CARD */
+    .custom-card {
+        display: flex; background: white; border: 1px solid #e0e0e0; border-radius: 12px;
+        overflow: hidden; margin-bottom: 25px; height: 250px; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.2s;
+    }
+    .custom-card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+    .card-poster-container { width: 240px; flex-shrink: 0; background-color: #f0f0f0; position: relative; }
+    .card-poster { width: 100%; height: 100%; object-fit: cover; }
+    .card-details { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; width: 100%; }
+
+    /* SIDEBAR BLOCKS */
+    .sidebar-block {
+        background: white; border: 1px solid #e0e0e0; border-radius: 12px; padding: 20px; margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .host-block { background: linear-gradient(135deg, #FFB347, #FFCC33); color: white; text-align: center; border: none; }
+    .quick-link-item { display: block; padding: 8px 0; color: #555; border-bottom: 1px solid #eee; text-decoration: none; }
+    .quick-link-item:last-child { border-bottom: none; }
+    .quick-link-item:hover { color: #0055B7; padding-left: 5px; transition: 0.2s; }
+
+    /* MOBILE RESPONSIVE */
+    @media (max-width: 768px) {
+        .page-layout { grid-template-columns: 1fr; }
+        .custom-card { height: auto; flex-direction: column; }
+        .card-poster-container { width: 100%; height: 200px; }
+        .date-filter-container { margin-left: 0; width: 100%; }
+        .date-filter-input { width: 100%; }
+    }
+</style>
+
+<div style="background: linear-gradient(135deg, #002145, #0055B7); color: white; padding: 3rem 2rem;">
+    <div class="container">
+        <h1 style="font-weight: bold;">Welcome to UBC Connect 🚀</h1>
+        <p>Discover events tailored to your vibe.</p>
         
-        <!-- Hero Search Section -->
-        <div class="bg-gradient-to-r from-blue-900 to-indigo-800 rounded-3xl p-8 text-white shadow-2xl relative overflow-hidden" data-aos="fade-down">
-            <!-- Decorative circle -->
-            <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white opacity-10 blur-3xl"></div>
+        <div style="background: white; padding: 8px; border-radius: 8px; max-width: 600px; display: flex; margin-bottom: 15px;">
+            <input type="text" class="form-control" placeholder="Search for events..." style="border: none; flex-grow: 1;">
+            <button class="btn btn-primary">Search</button>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center">
+            <a href="{{ url_for('home', category='All') }}" class="filter-btn {% if current_filter == 'All' or not current_filter %}active{% endif %}">All</a>
+            <a href="{{ url_for('home', category='Residence') }}" class="filter-btn {% if current_filter == 'Residence' %}active{% endif %}">🏠 Residence</a>
+            <a href="{{ url_for('home', category='Clubs') }}" class="filter-btn {% if current_filter == 'Clubs' %}active{% endif %}">♣️ Clubs</a>
+            <a href="{{ url_for('home', category='Creative') }}" class="filter-btn {% if current_filter == 'Creative' %}active{% endif %}">🎨 Creative</a>
+            <a href="{{ url_for('home', category='Social') }}" class="filter-btn {% if current_filter == 'Social' %}active{% endif %}">🎉 Social</a>
+            <a href="{{ url_for('home', category='Wellness') }}" class="filter-btn {% if current_filter == 'Wellness' %}active{% endif %}">🧘 Wellness</a>
+            <a href="{{ url_for('home', category='First Year') }}" class="filter-btn {% if current_filter == 'First Year' %}active{% endif %}">🎒 First Year</a>
             
-            <h1 class="text-4xl font-extrabold mb-3 relative z-10">
-                {% if current_user.is_authenticated %}
-                    Hello, {{ current_user.username }}! 👋
-                {% else %}
-                    Welcome to UBC Connect 🚀
-                {% endif %}
-            </h1>
-            <p class="text-blue-100 mb-6 relative z-10">Discover events tailored to your vibe.</p>
-            
-            <div class="relative z-10">
-                <input type="search" id="eventSearch" 
-                    class="w-full py-4 pl-12 pr-4 text-gray-900 bg-white/95 backdrop-blur rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/30 shadow-lg transition-all" 
-                    placeholder="Search for 'Football', 'Art', 'Free Food'...">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">🔍</span>
-            </div>
-        </div>
-
-        <!-- NEW FANCY EVENT CARDS -->
-        <div id="eventContainer" class="space-y-8">
-        {% for event in events %}
-        <div class="group relative bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100 event-item" data-aos="fade-up">
-            
-            <!-- 1. The Image Area -->
-            <div class="h-64 w-full relative overflow-hidden">
-                <img src="{{ event.image_url }}" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-in-out">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-                
-                <!-- Floating Date Badge -->
-                <div class="absolute top-4 left-4 bg-white/95 backdrop-blur rounded-xl p-3 text-center shadow-lg min-w-[70px]">
-                    <span class="block text-xs font-bold text-red-500 uppercase tracking-wide">{{ event.date_time.strftime('%b') }}</span>
-                    <span class="block text-2xl font-extrabold text-gray-900 leading-none">{{ event.date_time.strftime('%d') }}</span>
-                </div>
-
-                <!-- Category Tag -->
-                <div class="absolute top-4 right-4">
-                    <span class="bg-black/50 backdrop-blur text-white px-4 py-1.5 rounded-full text-xs font-bold border border-white/20 category-tag">
-                        {{ event.category }}
-                    </span>
-                </div>
-
-                <!-- Title Overlay (Bottom of Image) -->
-                <div class="absolute bottom-0 left-0 w-full p-6">
-                    {% if current_user.is_authenticated and event.target_faculty == current_user.faculty %}
-                        <span class="inline-block bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded mb-2">FOR YOU</span>
-                    {% endif %}
-                    <h3 class="text-3xl font-bold text-white leading-tight mb-1 drop-shadow-md event-title">{{ event.title }}</h3>
-                    <p class="text-gray-300 text-sm flex items-center gap-1">
-                        <span>📍 {{ event.location }}</span>
-                    </p>
-                </div>
-            </div>
-
-            <!-- 2. The Content Area -->
-            <div class="p-6">
-                <div class="flex items-start justify-between">
-                    <p class="text-gray-600 leading-relaxed text-sm line-clamp-2 event-desc pr-4 flex-grow">
-                        {{ event.description }}
-                    </p>
-                    
-                    <!-- Calendar Add Button (Icon Style) -->
-                    <a href="https://www.google.com/calendar/render?action=TEMPLATE&text={{ event.title }}&details={{ event.description }}&location={{ event.location }}&dates={{ event.date_time.strftime('%Y%m%dT%H%M%S') }}/{{ event.date_time.strftime('%Y%m%dT%H%M%S') }}" 
-                       target="_blank"
-                       class="flex-shrink-0 text-gray-400 hover:text-blue-600 transition" title="Add to Calendar">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    </a>
-                </div>
-
-                <!-- 3. Action Footer -->
-                <div class="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
-                    <div class="flex -space-x-2 overflow-hidden">
-                        <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=64&h=64" alt=""/>
-                        <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=64&h=64" alt=""/>
-                        <div class="h-8 w-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500 ring-2 ring-white">+{{ event.rsvp_count }}</div>
-                    </div>
-
-                    <a href="{{ url_for('rsvp', event_id=event.id) }}" 
-                       class="relative inline-flex items-center justify-center px-6 py-2.5 overflow-hidden font-bold text-white transition-all duration-300 bg-blue-900 rounded-lg group hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
-                       data-title="{{ event.title }}"
-                       data-start="{{ event.date_time.isoformat() }}"
-                       onmouseenter="previewEvent(this)"
-                       onmouseleave="removePreview()">
-                        <span class="mr-2">RSVP</span>
-                        <span class="bg-blue-700 px-1.5 py-0.5 rounded text-[10px]">+10 XP</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-        </div>
-    </div>
-
-    <!-- RIGHT COLUMN (Tools) -->
-    <div class="lg:col-span-4 space-y-6 relative">
-        <!-- Host Card -->
-        <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-3xl p-6 text-white text-center shadow-xl transform hover:-translate-y-1 transition cursor-pointer relative z-10 overflow-hidden">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-10 -mt-10"></div>
-            <h3 class="font-extrabold text-2xl mb-2 relative z-10">Host an Event?</h3>
-            <p class="text-sm mb-5 opacity-90 relative z-10 font-medium">Got a club meeting or a study session?</p>
-            <a href="{{ url_for('dashboard') }}" class="inline-block bg-white text-orange-600 px-8 py-3 rounded-xl font-bold hover:bg-gray-50 transition shadow-md relative z-10">Create Event</a>
-        </div>
-
-        <!-- Sticky Calendar -->
-        <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 sticky top-24 z-0">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-gray-800 text-lg flex items-center gap-2">
-                    <span>🗓️</span> Schedule
-                </h3>
-                <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">My Plans</span>
-            </div>
-            <div id='calendar' class="text-xs" style="min-height: 400px;"></div>
+            <form action="/" method="GET" class="date-filter-container">
+                <input type="date" name="date_filter" class="date-filter-input" onchange="this.form.submit()">
+            </form>
         </div>
     </div>
 </div>
 
-<script>
-    // Live Search
-    document.getElementById('eventSearch').addEventListener('keyup', function(e) {
-        let term = e.target.value.toLowerCase();
-        let cards = document.querySelectorAll('.event-item');
-        cards.forEach(card => {
-            let title = card.querySelector('.event-title').textContent.toLowerCase();
-            let desc = card.querySelector('.event-desc').textContent.toLowerCase();
-            let cat = card.querySelector('.category-tag') ? card.querySelector('.category-tag').textContent.toLowerCase() : "";
-            if(title.includes(term) || desc.includes(term) || cat.includes(term)) {
-                card.style.display = "block";
-            } else {
-                card.style.display = "none";
-            }
-        });
-    });
+<div class="container">
+    <div class="page-layout">
+        
+        <div class="events-column">
+            <h3 style="color: #002145; font-weight: bold; margin-bottom: 20px;">
+                {% if current_filter %} {{ current_filter }} Events {% else %} Upcoming Events {% endif %}
+            </h3>
 
-    // Calendar
-    var calendar; 
-    var previewEventId = 'preview-event'; 
+            {% for event in events %}
+            <a href="{{ url_for('event_detail', event_id=event.id) }}" style="text-decoration: none; color: inherit;">
+                <div class="custom-card">
+                    <div class="card-poster-container">
+                        {% if event.image_file %}
+                        <img src="{{ url_for('static', filename='event_pics/' + event.image_file) }}" alt="{{ event.title }}" class="card-poster">
+                        {% else %}
+                        <div style="height: 100%; display: flex; align-items: center; justify-content: center; color: #aaa;">No Image</div>
+                        {% endif %}
+                    </div>
+                    <div class="card-details">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span class="badge badge-primary">{{ event.category }}</span>
+                                <small style="color: #666; font-weight: bold;">{{ event.date_time.strftime('%b %d') }}</small>
+                            </div>
+                            <h4 style="font-weight: bold; margin-bottom: 5px; color: #333; font-size: 1.2rem;">{{ event.title }}</h4>
+                            <p style="color: #666; font-size: 0.9rem; margin: 0;">📍 {{ event.location }}</p>
+                            <p style="color: #666; font-size: 0.9rem; margin: 0;">⏰ {{ event.date_time.strftime('%I:%M %p') }}</p>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.8rem; color: #28a745; margin-bottom: 5px; display: flex; align-items: center;">
+                                <i class="fas fa-user-friends" style="margin-right: 5px;"></i> 
+                                <span>There are <strong>{{ mutuals_per_event[event.id] }} people you might know</strong> registered!</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="btn btn-sm btn-outline-primary" style="font-weight: bold;">View Details →</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
 
-    document.addEventListener('DOMContentLoaded', function() {
-        var calendarEl = document.getElementById('calendar');
-        var myEvents = {{ calendar_events | tojson }}; 
+        <div class="sidebar-column">
+            
+            <div class="sidebar-block host-block">
+                <h4 style="font-weight: bold;">Host an Event? 🎤</h4>
+                <p style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 15px;">Got a club meeting or a study session?</p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-light text-warning" style="font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">Create Event</a>
+            </div>
 
-        calendar = new FullCalendar.Calendar(calendarEl, {
-            initialView: 'dayGridMonth',
-            headerToolbar: { left: 'title', right: 'today prev,next' },
-            height: 'auto',
-            events: myEvents, 
-            eventClick: function(info) { info.jsEvent.preventDefault(); }
-        });
-        calendar.render();
-    });
+            <div class="sidebar-block">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h5 style="font-weight: bold; margin: 0; font-size: 1rem;">Schedule</h5>
+                    <a href="#" style="font-size: 0.8rem; color: #0055B7;">My Plans</a>
+                </div>
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 10px; text-align: center;">
+                    <h6 style="margin-bottom: 5px;">November 2025</h6>
+                    <table class="table table-sm table-borderless mb-0" style="font-size: 0.75rem;">
+                        <thead><tr style="color: #888;"><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+                        <tbody>
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td></tr>
+                            <tr><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+                            <tr><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+                            <tr><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td></tr>
+                            <tr><td>23</td><td>24</td><td style="background-color: #0055B7; color: white; border-radius: 50%;">25</td><td>26</td><td>27</td><td>28</td><td>29</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-    function previewEvent(element) {
-        if (!calendar) return;
-        let title = element.getAttribute('data-title');
-        let start = element.getAttribute('data-start');
-        calendar.addEvent({
-            id: previewEventId, title: "PREVIEW", start: start,
-            color: "#9ca3af", display: 'block'
-        });
-        calendar.gotoDate(start);
-    }
+            <div class="sidebar-block">
+                <h5 style="font-weight: bold; margin-bottom: 15px; font-size: 1rem;">You might want to know... 🤝</h5>
+                <p style="font-size: 0.8rem; color: #777; margin-bottom: 15px;">Who have joined same events with you multiple times</p>
+                {% for user in suggested_users %}
+                <div style="display: flex; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #f0f0f0; padding-bottom: 8px;">
+                    <div style="width: 35px; height: 35px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-weight: bold; color: #555;">{{ user.initial }}</div>
+                    <div style="flex-grow: 1;">
+                        <div style="font-weight: bold; font-size: 0.9rem;">{{ user.username }}</div>
+                        <div style="font-size: 0.75rem; color: #888;">{{ user.faculty }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
 
-    function removePreview() {
-        if (!calendar) return;
-        let event = calendar.getEventById(previewEventId);
-        if (event) event.remove();
-    }
-</script>
+            <div class="sidebar-block">
+                <h5 style="font-weight: bold; margin-bottom: 15px; font-size: 1rem;">Quick Links 🔗</h5>
+                <a href="#" class="quick-link-item">→ UBC Canvas</a>
+                <a href="#" class="quick-link-item">→ Student Housing Portal</a>
+                <a href="#" class="quick-link-item">→ AMS Clubs Directory</a>
+                <a href="#" class="quick-link-item">→ Campus Map</a>
+            </div>
+
+        </div>
+    </div>
+</div>
 {% endblock %}

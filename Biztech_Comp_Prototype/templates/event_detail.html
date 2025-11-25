@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4 mb-3">
+    <div class="d-flex align-items-center justify-content-between">
+        <a href="{{ url_for('home') }}" class="text-muted" style="text-decoration: none; font-weight: 500;">
+            <i class="fas fa-arrow-left mr-1"></i> Back to Events
+        </a>
+        <span class="badge badge-primary px-3 py-2" style="font-size: 0.9rem;">{{ event.category }}</span>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row">
+        
+        <div class="col-md-5 mb-4">
+            
+            <div class="text-center mb-4">
+                <div class="shadow rounded overflow-hidden d-inline-block" style="width: 75%;">
+                    <img src="{{ url_for('static', filename='event_pics/' + event.image_file) }}" 
+                         alt="{{ event.title }}" 
+                         class="img-fluid w-100"
+                         style="object-fit: cover;">
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4" style="border-radius: 15px; border-left: 8px solid #002145 !important; background: #fff;">
+                <div class="card-body p-4">
+                    <h1 class="text-dark mb-3" style="font-weight: 800; font-size: 2.5rem; line-height: 1.1; color: #002145;">
+                        {{ event.title }}
+                    </h1>
+                    
+                    <div class="text-muted" style="font-size: 1rem;">
+                        <div class="mb-2 d-flex align-items-center">
+                            <i class="far fa-clock mr-3 text-primary" style="width: 20px; text-align: center;"></i> 
+                            <strong>{{ event.date_time.strftime('%A, %b %d') }}</strong> &nbsp;at&nbsp; {{ event.date_time.strftime('%I:%M %p') }}
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-map-marker-alt mr-3 text-danger" style="width: 20px; text-align: center;"></i>
+                            <a href="{{ map_link }}" target="_blank" class="text-muted" style="text-decoration: underline;">{{ event.location }}</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pl-2 pr-3">
+                <h5 class="font-weight-bold mt-2" style="color: #002145;">About this Event</h5>
+                <p class="text-secondary" style="font-size: 1rem; line-height: 1.7; white-space: pre-line;">
+                    {{ event.description }}
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            
+            <div class="card border-0 shadow-sm mb-5" style="background: #f1f8ff; border-radius: 12px;">
+                <div class="card-body text-center p-4">
+                    <h4 class="mb-3" style="font-weight: bold; color: #002145;">Are you joining?</h4>
+                    {% if current_user.is_authenticated %}
+                        {% if event in current_user.attending %}
+                            <button class="btn btn-success btn-lg px-5 disabled" style="border-radius: 30px;">✅ You are Registered</button>
+                        {% else %}
+                            <a href="{{ url_for('rsvp', event_id=event.id) }}" class="btn btn-primary btn-lg px-5 shadow" style="border-radius: 30px;">RSVP Now (+10 XP)</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-5 shadow" style="border-radius: 30px;">Login to Join</a>
+                    {% endif %}
+                    <p class="text-center text-muted mt-3 small mb-0">Join <strong>{{ display_count }}</strong> others at this event!</p>
+                </div>
+            </div>
+
+            <div class="bg-light p-4 rounded border">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="font-weight-bold m-0" style="color: #002145;">
+                        Who's Going? <span class="text-muted" style="font-size: 1rem; font-weight: normal;">({{ display_count }})</span>
+                    </h5>
+                    <a href="#" style="font-size: 0.9rem; text-decoration: none;">View All</a>
+                </div>
+                
+                <div class="row">
+                    {% for person in demo_attendees %}
+                    <div class="col-12 mb-3">
+                        <div class="bg-white p-3 rounded border shadow-sm">
+                            <div class="d-flex align-items-start justify-content-between">
+                                
+                                <div class="d-flex align-items-center">
+                                    <div style="width: 48px; height: 48px; background: #002145; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.1rem; margin-right: 15px;">
+                                        {{ person.username[0]|upper }}
+                                    </div>
+                                    <div>
+                                        <h6 class="font-weight-bold mb-0 text-dark" style="font-size: 1rem;">{{ person.username }}</h6>
+                                        <small class="text-muted" style="font-weight: 500;">{{ person.faculty }}</small>
+                                    </div>
+                                </div>
+
+                                <div class="text-right d-flex flex-column align-items-end">
+                                    
+                                    {% if person.history %}
+                                        {% for past_event in person.history %}
+                                        <div class="mb-1 px-2 py-1 rounded" style="background-color: #f0f8ff; border: 1px solid #d0eaff; font-size: 0.75rem; color: #0055B7; display: inline-block;">
+                                            <i class="fas fa-history mr-1"></i> Also joined: <strong>{{ past_event }}</strong>
+                                        </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <div class="mb-1 px-2 py-1 rounded" style="background-color: #f9f9f9; border: 1px dashed #ccc; font-size: 0.75rem; color: #999; display: inline-block;">
+                                            New to your events
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="mt-2">
+                                        <button class="btn btn-outline-primary btn-sm rounded-pill px-3 mr-1" style="font-weight: 600; font-size: 0.8rem;">Follow</button>
+                                        <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" style="font-weight: 600; font-size: 0.8rem;">Message</button>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
