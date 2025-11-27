@@ -38,7 +38,16 @@ class User(UserMixin, db.Model):
         if self.social_points >= 100: return "Socialite ⭐"
         if self.social_points >= 50: return "Rising Star 🚀"
         return "Newcomer 🌱"
-
+        
+    def get_next_rank_progress(self):
+        if self.social_points >= 150: 
+            return 100 # Max rank achieved
+        if self.social_points >= 100: 
+            return int((self.social_points - 100) / 50 * 100) # Progress to Legend
+        if self.social_points >= 50: 
+            return int((self.social_points - 50) / 50 * 100) # Progress to Socialite
+        return int(self.social_points / 50 * 100) # Progress to Rising Star
+        
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
     def check_password(self, password):
@@ -263,4 +272,5 @@ def forum():
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
+
     app.run(debug=True)
